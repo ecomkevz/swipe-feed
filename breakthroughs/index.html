@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Breakthrough tracker</title>
+<style>
+:root{
+ color-scheme:dark;
+ --bg1:#04080b;--bg2:#0a0d18;--bg3:#0d0a06;
+ --glass:rgba(26,28,32,.58);--glass-hi:rgba(255,255,255,.14);--edge:rgba(255,255,255,.14);--edge-dark:rgba(0,0,0,.45);
+ --ink:#f5f5f7;--ink2:#d1d1d6;--mut:#9fa3ab;--line:rgba(255,255,255,.09);--well:rgba(0,0,0,.32);
+ --blue:#0A84FF;--blue-ink:#8CC6FF;--amber:#FFB340;--hot:#FF6B3D;--green:#30D158;--violet:#BF8BFF;--cyan:#64D2FF;
+ --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI Variable","Segoe UI",system-ui,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;font:14px/1.45 var(--font);color:var(--ink);background:linear-gradient(135deg,var(--bg1),var(--bg2) 55%,var(--bg3));background-color:var(--bg1);background-attachment:fixed;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;overflow-x:clip}
+button{font:inherit;color:inherit}
+a{color:var(--blue-ink)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.mesh{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
+.mesh i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;animation:drift 32s ease-in-out infinite alternate}
+.mesh i:nth-child(1){left:-20vmax;top:-24vmax;background:radial-gradient(closest-side,rgba(100,210,255,.28),rgba(100,210,255,.09) 45%,transparent)}
+.mesh i:nth-child(2){right:-24vmax;top:6vmax;background:radial-gradient(closest-side,rgba(255,107,61,.22),rgba(255,159,10,.07) 45%,transparent);animation-duration:38s;animation-delay:-9s}
+.mesh i:nth-child(3){left:10vmax;bottom:-36vmax;background:radial-gradient(closest-side,rgba(191,139,255,.22),rgba(191,139,255,.07) 45%,transparent);animation-duration:44s;animation-delay:-17s}
+@keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(5vw,-4vh,0) scale(1.07)}100%{transform:translate3d(-5vw,5vh,0) scale(.95)}}
+.glass{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 42%),var(--glass);border:1px solid var(--edge);box-shadow:0 1px 1px rgba(0,0,0,.3),0 12px 34px rgba(0,0,0,.38),inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 var(--edge-dark);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%)}
+.app{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:16px;padding:16px 16px 96px;max-width:1560px;margin:0 auto;align-items:flex-start}
+/* side rail */
+.side{flex:1 1 230px;max-width:280px;border-radius:26px;padding:18px 12px;display:flex;flex-direction:column;gap:16px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+@media(max-width:860px){.side{max-width:none;position:static;max-height:none}}
+.brandmark{display:flex;align-items:center;gap:10px;padding:0 8px}
+.logo{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:conic-gradient(from 200deg,var(--cyan),var(--violet),var(--hot),var(--amber),var(--cyan));box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),0 6px 18px rgba(255,107,61,.25)}
+.logo svg{width:19px;height:19px}
+.brandmark b{font-size:17px;letter-spacing:-.02em;display:block}
+.brandmark small{color:var(--mut);font-size:12px}
+.lab{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);padding:0 10px;font-weight:600}
+.blist{display:flex;flex-direction:column;gap:3px;max-height:calc(100vh - 170px);overflow-y:auto;scrollbar-width:thin}
+.brand{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 10px;border-radius:14px;border:0;background:transparent;cursor:pointer;text-align:left;color:var(--ink2)}
+.brand:hover{background:rgba(255,255,255,.06);color:#fff}
+.brand[aria-current=true]{background:rgba(255,255,255,.11);color:#fff;box-shadow:inset 0 1px 0 var(--glass-hi)}
+.av{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:13px;color:#0b0b0f;flex:none}
+.brand b{display:block;font-size:14.5px;letter-spacing:-.01em}
+.brand small{display:block;color:var(--mut);font-size:12px}
+.brand .n{margin-left:auto;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;background:rgba(255,107,61,.18);color:var(--hot)}
+.foot{margin-top:auto;padding:0 10px;color:var(--mut);font-size:12px;line-height:1.5}
+/* main */
+main{flex:999 1 560px;display:flex;flex-direction:column;gap:16px}
+.hero{border-radius:28px;padding:24px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;overflow:hidden}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.035em;margin:6px 0 8px;font-weight:750}
+.hero p{color:var(--ink2);margin:0;max-width:56ch}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--edge);background:rgba(255,255,255,.06);color:var(--ink);text-decoration:none;font-weight:600;font-size:13px}
+.pill:hover{background:rgba(255,255,255,.12)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{border-radius:18px;padding:14px 16px;background:var(--well);border:1px solid var(--line)}
+.kpi b{display:block;font-size:30px;letter-spacing:-.03em;line-height:1.05;font-weight:750}
+.kpi.hot b{background:linear-gradient(90deg,#FFD27A,var(--hot));-webkit-background-clip:text;background-clip:text;color:transparent}
+.kpi small{color:var(--mut);font-size:12.5px}
+.filters{border-radius:22px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;position:sticky;top:12px;z-index:5}
+.fl{display:flex;align-items:center;gap:8px}
+.fl span{font-size:12px;color:var(--mut);font-weight:600}
+.seg{display:inline-flex;padding:3px;border-radius:13px;background:var(--well);border:1px solid var(--line)}
+.seg button{border:0;background:transparent;min-height:36px;padding:0 13px;border-radius:10px;font-weight:600;font-size:13px;color:var(--ink2);cursor:pointer;transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.1));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 8px rgba(0,0,0,.35)}
+.count{margin-left:auto;font-size:13px;color:var(--mut)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.card{border-radius:24px;overflow:hidden;display:flex;flex-direction:column;transition:transform .25s ease,box-shadow .25s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 18px 44px rgba(0,0,0,.5),inset 0 1px 0 var(--glass-hi)}
+.card.fresh{border-color:rgba(255,107,61,.45);box-shadow:0 0 0 1px rgba(255,107,61,.25),0 14px 40px rgba(255,107,61,.14),inset 0 1px 0 var(--glass-hi)}
+.media{margin:10px 10px 0;border-radius:16px;overflow:hidden;aspect-ratio:4/5;background:#000;position:relative}
+.media video,.media img{width:100%;height:100%;object-fit:cover;display:block}
+.media video{object-fit:contain;background:#000}
+.media .sbg{position:absolute;inset:-20px;background-size:cover;background-position:center;filter:blur(22px) brightness(.55);transform:scale(1.1)}
+.media img.st{position:relative;object-fit:contain;cursor:zoom-in;background:transparent}
+.fs{position:absolute;right:8px;bottom:8px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.5);color:#fff;cursor:pointer;font-size:15px;z-index:3;backdrop-filter:blur(8px)}
+.fs:hover{background:rgba(0,0,0,.75)}
+#lb{max-width:100vw;max-height:100vh;width:100vw;height:100vh;margin:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center}
+#lb[open]{display:flex}
+#lb::backdrop{background:rgba(0,0,0,.6)}
+#lb img{max-width:96vw;max-height:94vh;object-fit:contain;border-radius:10px;cursor:zoom-out}
+#lb .x{position:fixed}
+.badge{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.c-bt{background:linear-gradient(90deg,rgba(255,179,64,.95),rgba(255,107,61,.95));color:#1a0b02}
+.c-new{background:rgba(48,209,88,.2);color:var(--green)}
+.c-it{background:rgba(191,139,255,.2);color:var(--violet)}
+.c-gray{background:rgba(255,255,255,.1);color:var(--ink2)}
+.c-dark{background:rgba(0,0,0,.55);color:#fff}
+.cb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.meta{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.rank{font-size:22px;font-weight:750;letter-spacing:-.03em}
+.rank small{font-size:12px;color:var(--mut);font-weight:600;letter-spacing:0}
+.when{font-size:12.5px;color:var(--ink2);text-align:right}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.st{background:var(--well);border:1px solid var(--line);border-radius:12px;padding:6px 8px}
+.st b{display:block;font-size:15px}
+.st small{color:var(--mut);font-size:11px}
+.hook{font-weight:650;font-size:15px;line-height:1.35;letter-spacing:-.01em}
+.pg{font-size:12px;color:var(--mut)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto}
+.btn{display:grid;place-items:center;min-height:42px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,255,255,.06);color:var(--ink);text-decoration:none;font-weight:600;font-size:13px;cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.12)}
+.btn.main{grid-column:1/-1;background:rgba(10,132,255,.16);border-color:rgba(10,132,255,.35);color:var(--blue-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.btn.main:hover{background:rgba(10,132,255,.26);color:#fff}
+.empty{border-radius:22px;padding:40px;color:var(--ink2);text-align:center}
+/* sheet */
+dialog{border:0;padding:0;background:transparent;color:inherit;max-width:min(980px,94vw);width:100%}
+dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(8px)}
+.sheet{border-radius:28px;display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:18px;padding:18px;max-height:88vh}
+@media(max-width:760px){.sheet{grid-template-columns:minmax(0,1fr);overflow:auto}}
+.sheet .media{margin:0;aspect-ratio:9/16;max-height:80vh}
+.sheet .media.stat{aspect-ratio:auto;max-height:none;align-self:start}
+.sheet .media.stat .sbg{display:none}
+.sheet .media.stat img.st{height:auto;max-height:80vh}
+.sheet .txt{overflow:auto;max-height:80vh;padding-right:6px}
+.sheet h3{font-size:22px;letter-spacing:-.02em;margin:6px 0 10px}
+.sheet pre{white-space:pre-wrap;font:inherit;font-size:14.5px;line-height:1.6;color:var(--ink2);margin:0}
+.x{position:absolute;right:14px;top:14px;width:40px;height:40px;border-radius:50%;border:1px solid var(--edge);background:rgba(0,0,0,.5);cursor:pointer;font-size:18px;z-index:2}
+details.how{border-radius:22px;padding:16px 20px;color:var(--ink2)}
+details.how summary{cursor:pointer;font-weight:650;color:var(--ink);min-height:28px}
+@media (prefers-reduced-motion:reduce){.mesh i{animation:none}*{transition:none!important}}
+.cutnote{position:absolute;top:8px;right:8px;z-index:2;font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.55);color:rgba(255,255,255,.8);pointer-events:none}
+.grp{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(235,235,245,.45);margin:14px 10px 6px;font-weight:600}
+.empty{padding:40px;text-align:center;color:rgba(235,235,245,.6)}
+</style>
+</head>
+<body>
+<div class="mesh" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="app">
+ <aside class="side glass">
+  <div class="brandmark"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#0b0b0f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div><div><b>Breakthroughs</b><small>Ad radar</small></div></div>
+  <div class="lab">Brands</div>
+  <div class="blist" id="brands"></div>
+  <div class="foot" id="foot"></div>
+ </aside>
+ <main>
+  <section class="hero glass" id="hero"></section>
+  <div class="filters glass">
+   <div class="fl"><span>Launched</span><div class="seg" id="win"><button data-v="7">7 days</button><button data-v="14">14 days</button><button data-v="30">30 days</button></div></div>
+   <div class="fl"><span>Type</span><div class="seg" id="typ"><button data-v="all">All</button><button data-v="video">Videos</button><button data-v="image">Statics</button></div></div>
+   <div class="count" id="count"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <details class="how glass"><summary>How we count</summary>
+   <p><b>Rank</b> is the ad's place across the brand's whole domain: the Ads Library search for the domain, all persona pages together, sorted by impressions. It's the same # you see there.</p>
+   <p><b>Breakthrough</b>: launched inside the window and already in the top 1% of the domain's live ads (top 3 at minimum, top 200 at most). For example, about 13,000 live ads means the top 130. The same video running on several pages is one card, and its rank is its best copy. Videos play in full, at the quality the brand uploaded. <b>Iterated</b>: 4 or more versions running. <b>New concept</b>: 3 or fewer. Cards glowing orange launched in the last 7 days.</p>
+  </details>
+ </main>
+</div>
+<dialog id="dlg"><div class="sheet glass" id="sheet"></div></dialog>
+<dialog id="lb"><button class="x" aria-label="Close">✕</button><img alt=""></dialog>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const st={b:null,win:'30',typ:'all'};let curB=null;
+try{Object.assign(st,JSON.parse(localStorage.getItem('bt-ui')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('bt-ui',JSON.stringify(st))}catch(e){}};
+const pd=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd)};
+const age=d=>Math.max(0,Math.round((today-pd(d))/864e5));
+const fmt=d=>pd(d).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const hues=['#64D2FF','#BF8BFF','#FFB340','#30D158','#FF6B3D','#FF9FD6'];
+let index=[],cache={},cur=[];
+async function load(k){if(!cache[k])cache[k]=await fetch('data/'+k+'.json').then(r=>r.json());return cache[k]}
+function seg(id,key){$(id).querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.v===st[key]));b.onclick=()=>{st[key]=b.dataset.v;save();seg(id,key);if(key==='win')rail();draw()}})}
+function rail(){
+ $('brands').innerHTML=index.map((b,i)=>`${i===0||index[i-1].schedule!==b.schedule?`<div class="grp">${esc(b.schedule)}</div>`:''}<button class="brand" data-k="${esc(b.key)}" aria-current="${b.key===st.b}"><span class="av" style="background:${hues[i%hues.length]}">${esc(b.name[0])}</span><span><b>${esc(b.name)}</b><small>${esc(b.schedule)}</small></span>${(()=>{const n=(b.firsts||[]).filter(d=>age(d)<=+st.win).length;return n?`<span class="n">${n}</span>`:''})()}</button>`).join('');
+ $('brands').querySelectorAll('button').forEach(x=>x.onclick=()=>{st.b=x.dataset.k;save();rail();draw()});
+ $('foot').textContent=index.length+' brand'+(index.length>1?'s':'')+' tracked';
+}
+const isBT=c=>true;
+const hookOf=c=>((c.type==='video'&&c.tx?c.tx:(c.title||c.body))||'').split(/(?<=[.?!])\s/)[0].slice(0,150);
+async function draw(){
+ const B=await load(st.b), w=+st.win;curB=B;
+ const inWin=B.concepts.filter(c=>age(c.first)<=w);
+ const bt=inWin.filter(isBT);
+ let list=bt.filter(c=>st.typ==='all'||c.type===st.typ);
+ list.sort((a,b)=>a.rank-b.rank);
+ cur=list;
+ const vids=bt.filter(c=>c.type==='video').length;
+ $('hero').innerHTML=`<div><div class="eyebrow">${esc(B.schedule)} run · updated ${esc(fmt(B.updated))}</div><h1>${esc(B.name)}</h1>
+  <p>${bt.length} ads launched in the last ${w} days already rank in the top ${B.N} of the ${B.total.toLocaleString()} live ads on ${esc(B.domain)}. ${vids} are videos.</p>
+  <div class="links"><a class="pill" href="https://${esc(B.domain)}" target="_blank" rel="noopener">${esc(B.domain)} ↗</a><a class="pill" href="${esc(B.adlib)}" target="_blank" rel="noopener">Brand-wide ranking in Ads Library ↗</a></div></div>
+  <div class="kpis"><div class="kpi hot"><b>${bt.length}</b><small>breakthroughs, ${w} days</small></div><div class="kpi"><b>Top ${B.N}</b><small>cutoff, top 1%</small></div>
+  <div class="kpi"><b>~${B.total.toLocaleString()}</b><small>live ads on the domain</small></div><div class="kpi"><b>${(B.visits/1e6).toFixed(1)}M</b><small>site visits a month</small></div></div>`;
+ $('count').textContent=list.length+' shown';
+ $('grid').innerHTML=list.length?list.map(card).join(''):`<div class="empty glass">Nothing here for the last ${w} days. Try a longer window.</div>`;
+ const g=$('grid');
+ g.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>open(+b.dataset.open));
+ g.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied ✓'}catch(e){b.textContent='Copy failed'}});
+ g.querySelectorAll('video').forEach(v=>v.addEventListener('play',()=>document.querySelectorAll('video').forEach(o=>o!==v&&o.pause())));
+}
+function chips(c){const it=c.versions>=4;return `${isBT(c)?'<span class="chip c-bt">Breakthrough</span>':''}<span class="chip ${it?'c-it':'c-new'}">${it?'Iterated · '+c.versions:'New concept'}</span><span class="chip c-dark">${c.type==='video'?'Video':'Static'}</span>`}
+function mediaOf(c,auto){return c.video?(c.cut?`<div class="cutnote">First 3 min · full ad in Ad Library</div>`:'')+`<video controls preload="none" playsinline poster="${esc(c.poster)}" src="${esc(c.video)}"${auto?' autoplay':''}></video>`:(u=>`<div class="sbg" style="background-image:url('${esc(u)}')"></div><img class="st" loading="lazy" alt="" data-full="${esc(u)}" src="${esc(u)}"><button class="fs" data-full="${esc(u)}" aria-label="Full screen" title="Full screen">⤢</button>`)(c.img||c.poster)}
+function card(c,i){
+ const a=age(c.first);
+ return `<article class="card glass${a<=7?' fresh':''}"><div class="media">${mediaOf(c)}<div class="badge">${chips(c)}</div></div>
+ <div class="cb"><div class="meta"><div class="rank">#${c.rank} <small>of ~${curB.total.toLocaleString()} ads on ${esc(curB.domain)}</small></div><div class="when">Launched ${esc(fmt(c.first))}<br>${a} day${a===1?'':'s'} ago</div></div>
+ <div class="stats"><div class="st"><b>${c.versions}</b><small>versions</small></div><div class="st"><b>${c.pages}</b><small>pages</small></div><div class="st"><b>${c.dups}</b><small>duplicates</small></div></div>
+ <div class="hook">${esc(hookOf(c))}</div><div class="pg">${esc(c.page)}</div>
+ <div class="acts"><button class="btn" data-open="${i}">${c.type==='video'?'Transcript':'Full copy'}</button><a class="btn" href="${esc(c.lib)}" target="_blank" rel="noopener">Ad Library ↗</a>
+ <button class="btn main" data-copy="${esc('Swipe this breakthrough: '+c.lib)}">Copy swipe request</button></div></div></article>`;
+}
+function open(i){const c=cur[i];if(!c)return;
+ const text=c.type==='video'&&c.tx?c.tx:[c.title,c.body].filter(Boolean).join('\n\n');
+ $('sheet').innerHTML=`<button class="x" id="x" aria-label="Close">✕</button><div class="media${c.video?'':' stat'}">${mediaOf(c)}</div><div class="txt"><div class="badge" style="position:static">${chips(c)}</div>
+ <h3>${esc(hookOf(c))}</h3><p class="pg">#${c.rank} of ~${curB.total.toLocaleString()} on ${esc(curB.domain)}${c.ranks&&c.ranks.length>1?` (copies at #${c.ranks.join(', #')})`:''} · launched ${esc(fmt(c.first))} · ${c.versions} versions on ${c.pages} page${c.pages>1?'s':''}: ${esc(c.pageNames.join(', '))}</p>
+ <div class="links" style="margin:0 0 14px"><a class="pill" href="${esc(c.lib)}" target="_blank" rel="noopener">Ad Library ↗</a>${c.lp?`<a class="pill" href="${esc(c.lp)}" target="_blank" rel="noopener">Landing page ↗</a>`:''}</div>
+ <div class="eyebrow">${c.type==='video'?'Transcript':'Ad copy'}</div><pre>${esc(text)}</pre>${c.type==='video'&&c.body?`<div class="eyebrow" style="margin-top:16px">Primary text</div><pre>${esc(c.body)}</pre>`:''}</div>`;
+ $('x').onclick=()=>$('dlg').close();$('dlg').showModal();
+}
+$('dlg').addEventListener('close',()=>{$('sheet').innerHTML=''});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-full]');if(!t)return;e.preventDefault();e.stopPropagation();
+ const lb=$('lb');lb.querySelector('img').src=t.dataset.full;lb.showModal();const el=lb;if(el.requestFullscreen&&!document.fullscreenElement)el.requestFullscreen().catch(()=>{})},true);
+$('lb').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('lb').close()});
+$('lb').addEventListener('close',()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+(async()=>{index=await fetch('data/index.json').then(r=>r.json());if(!index.find(b=>b.key===st.b))st.b=index[0].key;
+ seg('win','win');seg('typ','typ');rail();draw()})();
+}
+</script>
+</body>
+</html>
